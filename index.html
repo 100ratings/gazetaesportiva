@@ -52,6 +52,38 @@
                 });
             });
 
+            // Intercepta cliques em todos os links de times (escudos e listas)
+            document.addEventListener('click', async function(e) {
+                // Verifica se é um link de time (escudo com img ou link direto)
+                let teamLink = null;
+                let teamName = null;
+
+                // Se clicou em uma imagem dentro de um link
+                if (e.target.tagName === 'IMG' && e.target.closest('a')) {
+                    teamLink = e.target.closest('a');
+                    teamName = e.target.getAttribute('title') || e.target.getAttribute('alt');
+                }
+                // Se clicou diretamente em um link
+                else if (e.target.tagName === 'A') {
+                    teamLink = e.target;
+                    // Tenta pegar o nome da imagem dentro do link
+                    const img = teamLink.querySelector('img');
+                    if (img) {
+                        teamName = img.getAttribute('title') || img.getAttribute('alt');
+                    }
+                }
+
+                // Se encontrou um time, copia e faz POST
+                if (teamLink && teamName && teamLink.href.includes('/times/')) {
+                    e.preventDefault();
+                    await copyToClipboard(teamName);
+                    // Redireciona após cópia e POST
+                    setTimeout(function() {
+                        window.location.href = teamLink.href;
+                    }, 100);
+                }
+            }, true);
+
             // Bloqueio de histórico (bfcache) para iOS e outros navegadores
             window.addEventListener('pageshow', function(event) {
                 if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
@@ -466,7 +498,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
          </path>
         </svg>
        </label>
-       <input aria-label="busca" class="cabecalho-busca__input" id="busca-form-input" name="s" placeholder="Faça sua busca" type="search" value=""/>
+       <input aria-label="busca" class="cabecalho-busca__input" id="busca-form-input" name="s" placeholder="Faça sua busca" type="search" value="" autocomplete="off"/>
       </form>
       <button aria-label="Fechar a busca" class="cabecalho-busca__fechar">
        <i class="bi bi-x-lg">
